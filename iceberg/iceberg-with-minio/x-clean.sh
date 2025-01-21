@@ -10,7 +10,7 @@ do
   echo $c; docker rm $c; 
 done
 echo "Removing volumes"
-for v in $(docker volume ls -q |grep iceberg)
+for v in $(docker volume ls -q)
 do 
   docker volume rm $v; 
 done

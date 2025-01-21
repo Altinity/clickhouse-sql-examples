@@ -82,10 +82,10 @@ metadata as follows. You just have to know where the files are located
 on S3.
 ```
 SELECT count() 
-FROM s3('http://localhost:9002/warehouse/data/data/**/**.parquet', 'minio', 'minio123')
+FROM s3('http://minio:9000/warehouse/data/data/**/**.parquet')
 
 SELECT * 
-FROM s3('http://localhost:9002/warehouse/data/data/**/**.parquet', 'minio', 'minio123')
+FROM s3('http://minio:9000/warehouse/data/data/**/**.parquet')
 ```
 Both of them read all files from all Iceberg snapshots. If you remove 
 or change data they won't give the right answer. 
@@ -97,10 +97,10 @@ exact location of files.
 
 ```
 SELECT count()
-FROM icebergS3('http://localhost:9002/warehouse/data', 'minio', 'minio123')
+FROM iceberg('http://minio:9000/warehouse/data')
 
 SELECT *
-FROM icebergS3('http://localhost:9002/warehouse/data', 'minio', 'minio123')
+FROM iceberg('http://minio:9000/warehouse/data')
 ```
 
 Notice that the path is to your data directory, which has metadata and data
@@ -116,8 +116,8 @@ DROP DATABASE IF EXISTS datalake
 SET allow_experimental_database_iceberg=true
 ;
 CREATE DATABASE datalake
-ENGINE = Iceberg('http://localhost:8182/v1', 'minio', 'minio123')
-SETTINGS catalog_type = 'rest', storage_endpoint = 'http://localhost:9002/warehouse', warehouse = 'iceberg' 
+ENGINE = Iceberg('http://rest:8181/v1', 'minio', 'minio123')
+SETTINGS catalog_type = 'rest', storage_endpoint = 'http://minio:9000/warehouse', warehouse = 'iceberg' 
 ;
 SHOW TABLES from datalake
 ;
