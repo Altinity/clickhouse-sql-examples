@@ -166,6 +166,7 @@ ENGINE = Merge(REGEXP('local|datalake'), '.*bids')
 ;
 SELECT * FROM all_bids
 ;
+```
 
 ### Using Spark
 
