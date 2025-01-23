@@ -1,4 +1,9 @@
 #!/bin/bash
+if [ "$1" != "-f" ]; then
+    echo "This script deletes all live Docker containers and volumes!"
+    echo "Run $0 -f to approve this level of destruction."
+    exit 1
+fi
 echo "Killing live containers"
 for c in $(docker ps -q)
 do 

@@ -20,7 +20,7 @@ below.
 sudo apt install python3.12-venv
 ```
 
-Create and invoke the venv. 
+Create and invoke the venv. Install required modules. 
 ```
 python3.12 -m venv venv
 . ./venv/bin/activate
@@ -46,14 +46,23 @@ to ensure the data is consistent.
 
 ### Cleaning up
 
-This deletes all containers and volumes for a fresh start. 
+This deletes *all* containers and volumes for a fresh start. 
 ```
 ./x-clean.sh
 ```
 
+### Handy commands
+
+Connect to ClickHouse, Spark, and Iceberg REST containers. 
+```
+docker exec -it $(docker ps -f name=clickhouse -q) /bin/bash
+docker exec -it $(docker ps -f name=spark-iceberg -q) /bin/bash
+docker exec -it $(docker ps -f name=rest -q) /bin/bash
+```
+
 ## Having fun with Iceberg data. 
 
-First, start docker compose using x-up.sh and run ClickHouse locally on your laptop. 
+First, start docker compose using x-up.sh. 
 
 ### Using Python
 
@@ -125,6 +134,38 @@ SELECT count() FROM datalake.`iceberg.bids`
 ;
 SELECT * FROM datalake.`iceberg.bids`
 ```
+
+#### Query Iceberg and local data together
+
+Create a local table and populate it with data from Iceberg, altering
+data to make it different. 
+
+```
+CREATE DATABASE IF NOT EXISTS local
+;
+CREATE TABLE local.bids AS datalake.`iceberg.bids`
+ENGINE = MergeTree
+PARTITION BY toDate(datetime)
+ORDER BY (symbol, datetime)
+SETTINGS allow_nullable_key = 1
+;
+-- Pull some data into the local table, making it look different. 
+INSERT INTO local.bids 
+SELECT datetime + toIntervalDay(4), symbol, bid, ask
+FROM datalake.`iceberg.bids`
+;
+SELECT *
+FROM local.bids
+UNION ALL
+SELECT *
+FROM datalake.`iceberg.bids`
+;
+-- Create a merge table.
+CREATE TABLE all_bids AS local.bids
+ENGINE = Merge(REGEXP('local|datalake'), '.*bids')
+;
+SELECT * FROM all_bids
+;
 
 ### Using Spark
 
