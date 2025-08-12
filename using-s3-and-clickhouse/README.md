@@ -67,6 +67,7 @@ cc-batch < sql-04-benchmark.sql
 (cat sql-06a-create-parquet-tables.sql |envsubst) |cc-batch
 (cat sql-06b-insert-parquet-data.sql |envsubst) |cc-batch
 (cat sql-06c-benchmark-parquet-tables.sql |envsubst) |cc-batch
+```
 
 ## Replicated Cluster
 
